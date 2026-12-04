@@ -103,9 +103,8 @@ public class SetupService
 
             for (int j = 0; j < availableAgents.Count; j++)
             {
-                var availableAgentTypeId = availableAgents[j].AgentTypeId;
-                agentTypeDictionary.Add(j + 1, availableAgentTypeId);
-                agentTypePromptStrings.Add($"{j + 1} - {availableAgentTypeId}");
+                agentTypeDictionary.Add(j + 1, availableAgents[j].AgentTypeId);
+                agentTypePromptStrings.Add($"{j + 1} - {availableAgents[j].DisplayName}");
             }
 
             string agentTypePrompt = $"[{string.Join(", ", agentTypePromptStrings)}])";
