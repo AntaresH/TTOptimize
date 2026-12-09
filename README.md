@@ -24,7 +24,7 @@ A tabletop game simulation and balance-optimization platform built on .NET.
 ### Example CLI Execution (Headless Batch Run)
 
 ```powershell
-dotnet run --project ConsoleHost -- --Simulation:SetupInteractive false --Simulation:GameInteractive false --Simulation:GameId splendidWonders --Simulation:PlayerCount 4 --Simulation:BatchRuns 1000
+dotnet run --project TTOptimize.ConsoleHost -- --Simulation:SetupInteractive false --Simulation:GameInteractive false --Simulation:GameId splendidWonders --Simulation:PlayerCount 4 --Simulation:BatchRuns 1000
 ```
 
 ## Inspecting the Database
