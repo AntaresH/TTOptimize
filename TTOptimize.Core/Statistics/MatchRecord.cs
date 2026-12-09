@@ -1,4 +1,6 @@
-﻿namespace TTOptimize.Core.Statistics;
+﻿using TTOptimize.Core.GameAbstractions;
+
+namespace TTOptimize.Core.Statistics;
 
 public record class MatchRecord
 {
@@ -7,9 +9,9 @@ public record class MatchRecord
     public Guid? BatchRunId { get; init; }
     public string GameOverReason { get; init; } = string.Empty;
 
-    public required object GameConfiguration { get; init; }
+    public IGameConfiguration GameConfiguration { get; init; } = default!;
 
-    public required List<IPlayerMetrics> PlayerMetrics { get; init; }
+    public List<IPlayerMetrics> PlayerMetrics { get; init; } = [];
 
-    public required IGameMetrics GameMetrics { get; init; }
+    public IGameMetrics GameMetrics { get; init; } = default!;
 }

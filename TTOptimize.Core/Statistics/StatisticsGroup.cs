@@ -1,19 +1,13 @@
 ﻿using TTOptimize.Core.Statistics;
 
-public class StatisticsGroup
+
+public abstract class StatisticsGroup<TKey> where TKey : IAggregationKey
 {
     public string Id
     {
-        get => Key.ToStatisticsGroupId();
-        set { } 
+        get => Key.ToGroupId();
+        set { } // LiteDB deszerializációhoz
     }
 
-    public AggregationKey Key { get; set; } = default!;
-    public int SampleCount { get; set; } 
-
-    public RunningMetric VictoryPoints { get; set; } = new();
-    public RunningMetric TurnCount { get; set; } = new();
-    public Dictionary<string, RunningMetric> ActionRatios { get; set; } = new();
-
-    public Dictionary<string, RunningMetric> TrackedGameMetrics { get; set; } = new();
+    public TKey Key { get; set; } = default!;
 }

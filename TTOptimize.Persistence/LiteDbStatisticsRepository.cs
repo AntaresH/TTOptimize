@@ -5,27 +5,27 @@ namespace TTOptimize.Persistence;
 
 public class LiteDbStatisticsRepository : IStatisticsRepository
 {
-    private const string STATS_COLLECTION = "statistics_groups";
-    private readonly ILiteCollection<StatisticsGroup> _groups;
+    private readonly ILiteCollection<AgentStatistics> _agentStats;
+    private readonly ILiteCollection<MatchupStatistics> _matchupStats;
+    private readonly ILiteCollection<GameStatistics> _gameStats;
 
     public LiteDbStatisticsRepository(LiteDatabase database)
     {
-        _groups = database.GetCollection<StatisticsGroup>(STATS_COLLECTION);
-        _groups.EnsureIndex(x => x.Key.GameId);
+        _agentStats = database.GetCollection<AgentStatistics>("agent_statistics");
+        _matchupStats = database.GetCollection<MatchupStatistics>("matchup_statistics");
+        _gameStats = database.GetCollection<GameStatistics>("game_statistics");
+
+        _agentStats.EnsureIndex(x => x.Key.GameId);
+        _matchupStats.EnsureIndex(x => x.Key.GameId);
+        _gameStats.EnsureIndex(x => x.Key.GameId);
     }
 
-    public StatisticsGroup? GetByKey(AggregationKey key)
-    {
-        return _groups.FindById(key.ToStatisticsGroupId());
-    }
+    public AgentStatistics? GetAgentStatistics(AgentAggregationKey key) => _agentStats.FindById(key.ToGroupId());
+    public void UpsertAgentStatistics(AgentStatistics stats) => _agentStats.Upsert(stats);
 
-    public void Upsert(StatisticsGroup group)
-    {
-        _groups.Upsert(group);
-    }
+    public MatchupStatistics? GetMatchupStatistics(MatchupAggregationKey key) => _matchupStats.FindById(key.ToGroupId());
+    public void UpsertMatchupStatistics(MatchupStatistics stats) => _matchupStats.Upsert(stats);
 
-    public IReadOnlyList<StatisticsGroup> GetByGame(string gameId)
-    {
-        return _groups.Find(x => x.Key.GameId == gameId).ToList();
-    }
+    public GameStatistics? GetGameStatistics(GameAggregationKey key) => _gameStats.FindById(key.ToGroupId());
+    public void UpsertGameStatistics(GameStatistics stats) => _gameStats.Upsert(stats);
 }

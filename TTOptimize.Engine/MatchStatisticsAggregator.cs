@@ -6,108 +6,201 @@ namespace TTOptimize.Engine;
 
 public class MatchStatisticsAggregator
 {
-    private readonly IStatisticsRepository _statisticsRepository;
+    private readonly IStatisticsRepository _repository;
 
-    // Típusonként egyszer olvassuk ki a [TrackMetric] property-ket (nulla reflexiós overhead batch közben!)
-    private static readonly ConcurrentDictionary<Type, IReadOnlyList<(string MetricName, PropertyInfo Property)>> _trackedPropertiesCache = new();
+    private static readonly ConcurrentDictionary<Type, IReadOnlyList<(string Name, PropertyInfo Prop)>> _metricCache = new();
+    private static readonly ConcurrentDictionary<Type, IReadOnlyList<(string Category, PropertyInfo Prop)>> _entityFreqCache = new();
 
-    public MatchStatisticsAggregator(IStatisticsRepository statisticsRepository)
+    public MatchStatisticsAggregator(IStatisticsRepository repository)
     {
-        _statisticsRepository = statisticsRepository;
+        _repository = repository;
     }
 
     public void ProcessMatches(IEnumerable<MatchRecord> records)
     {
-        var cache = new Dictionary<string, StatisticsGroup>();
+        var agentCache = new Dictionary<string, AgentStatistics>();
+        var matchupCache = new Dictionary<string, MatchupStatistics>();
+        var gameCache = new Dictionary<string, GameStatistics>();
 
         foreach (MatchRecord record in records)
         {
+            string gameId = record.GameId;
+            string variantId = record.GameConfiguration.VariantId;
             int playerCount = record.PlayerMetrics.Count;
 
-            foreach (IPlayerMetrics player in record.PlayerMetrics)
+            ProcessAgentLayer(agentCache, gameId, variantId, playerCount, record.PlayerMetrics);
+            ProcessMatchupLayer(matchupCache, gameId, variantId, playerCount, record.PlayerMetrics);
+            ProcessGameLayer(gameCache, gameId, variantId, playerCount, record);
+        }
+
+        foreach (var item in agentCache.Values) _repository.UpsertAgentStatistics(item);
+        foreach (var item in matchupCache.Values) _repository.UpsertMatchupStatistics(item);
+        foreach (var item in gameCache.Values) _repository.UpsertGameStatistics(item);
+    }
+
+    private void ProcessAgentLayer(
+        Dictionary<string, AgentStatistics> cache,
+        string gameId, string variantId, int playerCount,
+        IReadOnlyList<IPlayerMetrics> players)
+    {
+        foreach (IPlayerMetrics player in players)
+        {
+            AccumulateAgent(cache, new AgentAggregationKey(gameId, variantId, playerCount, player.SubjectId, false), player);
+            if (player.IsWinner)
             {
-                var allKey = new AggregationKey(
-                    record.GameId,
-                    playerCount,
-                    player.SubjectId,
-                    winnersOnly: false);
-
-                AccumulatePlayer(cache, allKey, player);
-
-                if (player.IsWinner)
-                {
-                    var winnersKey = new AggregationKey(
-                        record.GameId,
-                        playerCount,
-                        player.SubjectId,
-                        winnersOnly: true);
-
-                    AccumulatePlayer(cache, winnersKey, player);
-                }
+                AccumulateAgent(cache, new AgentAggregationKey(gameId, variantId, playerCount, player.SubjectId, true), player);
             }
         }
-
-        foreach (StatisticsGroup group in cache.Values)
-        {
-            _statisticsRepository.Upsert(group);
-        }
     }
 
-    private void AccumulatePlayer(Dictionary<string, StatisticsGroup> cache, AggregationKey key, IPlayerMetrics player)
+    private void AccumulateAgent(Dictionary<string, AgentStatistics> cache, AgentAggregationKey key, IPlayerMetrics metrics)
     {
-        string docId = key.ToStatisticsGroupId();
-
-        if (!cache.TryGetValue(docId, out StatisticsGroup? group))
+        string id = key.ToGroupId();
+        if (!cache.TryGetValue(id, out AgentStatistics? stats))
         {
-            group = _statisticsRepository.GetByKey(key) ?? new StatisticsGroup { Key = key };
-            cache[docId] = group;
+            stats = _repository.GetAgentStatistics(key) ?? new AgentStatistics { Key = key };
+            cache[id] = stats;
         }
 
-        UpdateGroup(group, player);
-    }
-
-    private static void UpdateGroup(StatisticsGroup group, IPlayerMetrics metrics)
-    {
-        group.SampleCount++;
-        group.VictoryPoints.Track(metrics.VictoryPoints);
-        group.TurnCount.Track(metrics.TurnCount);
+        stats.SampleCount++;
+        stats.VictoryPoints.Track(metrics.VictoryPoints);
+        stats.TurnCount.Track(metrics.TurnCount);
 
         foreach (var (actionName, ratio) in metrics.ActionRatios)
         {
-            if (!group.ActionRatios.TryGetValue(actionName, out RunningMetric? runningRatio))
+            if (!stats.ActionRatios.TryGetValue(actionName, out RunningMetric? rm))
             {
-                runningRatio = new RunningMetric();
-                group.ActionRatios[actionName] = runningRatio;
+                rm = new RunningMetric();
+                stats.ActionRatios[actionName] = rm;
             }
-            runningRatio.Track(ratio);
+            rm.Track(ratio);
         }
 
-        var trackedProps = _trackedPropertiesCache.GetOrAdd(metrics.GetType(), DiscoverTrackedProperties);
-
-        foreach (var (metricName, property) in trackedProps)
+        var trackedProps = _metricCache.GetOrAdd(metrics.GetType(), t => DiscoverAttributes<TrackMetricAttribute>(t, a => a.DisplayName));
+        foreach (var (name, prop) in trackedProps)
         {
-            object? rawValue = property.GetValue(metrics);
-            if (rawValue != null)
+            if (prop.GetValue(metrics) is { } val)
             {
-                double numericValue = Convert.ToDouble(rawValue);
-
-                if (!group.TrackedGameMetrics.TryGetValue(metricName, out RunningMetric? customRunning))
+                if (!stats.CustomMetrics.TryGetValue(name, out RunningMetric? cm))
                 {
-                    customRunning = new RunningMetric();
-                    group.TrackedGameMetrics[metricName] = customRunning;
+                    cm = new RunningMetric();
+                    stats.CustomMetrics[name] = cm;
                 }
-                customRunning.Track(numericValue);
+                cm.Track(Convert.ToDouble(val));
             }
         }
     }
 
-    private static IReadOnlyList<(string MetricName, PropertyInfo Property)> DiscoverTrackedProperties(Type type)
+    private void ProcessMatchupLayer(
+        Dictionary<string, MatchupStatistics> cache,
+        string gameId, string variantId, int playerCount,
+        IReadOnlyList<IPlayerMetrics> players)
+    {
+        for (int i = 0; i < players.Count; i++)
+        {
+            for (int j = i + 1; j < players.Count; j++)
+            {
+                IPlayerMetrics p1 = players[i];
+                IPlayerMetrics p2 = players[j];
+
+                // Azonos ágenstípusok egymás elleni párjait kihagyjuk
+                if (string.Equals(p1.SubjectId, p2.SubjectId, StringComparison.Ordinal))
+                    continue;
+
+                var key = new MatchupAggregationKey(gameId, variantId, playerCount, p1.SubjectId, p2.SubjectId);
+                string id = key.ToGroupId();
+
+                if (!cache.TryGetValue(id, out MatchupStatistics? stats))
+                {
+                    stats = _repository.GetMatchupStatistics(key) ?? new MatchupStatistics { Key = key };
+                    cache[id] = stats;
+                }
+
+                stats.Encounters++;
+
+                if (p1.Rank == p2.Rank)
+                {
+                    stats.Ties++;
+                }
+                else
+                {
+                    string winnerSubject = p1.Rank < p2.Rank ? p1.SubjectId : p2.SubjectId;
+                    if (winnerSubject == key.SubjectA) stats.SubjectAWins++;
+                    else stats.SubjectBWins++;
+                }
+            }
+        }
+    }
+
+    private void ProcessGameLayer(
+        Dictionary<string, GameStatistics> cache,
+        string gameId, string variantId, int playerCount,
+        MatchRecord record)
+    {
+        // Meccsszintű pontszórás és győzelmi különbség kiszámítása
+        var orderedScores = record.PlayerMetrics.Select(p => (double)p.VictoryPoints).OrderByDescending(vp => vp).ToList();
+        double margin = orderedScores.Count >= 2 ? orderedScores[0] - orderedScores[1] : 0.0;
+        double avgScore = orderedScores.Average();
+        double variance = orderedScores.Count > 1
+            ? orderedScores.Sum(vp => Math.Pow(vp - avgScore, 2)) / (orderedScores.Count - 1)
+            : 0.0;
+
+        UpdateGameGroup(cache, new GameAggregationKey(gameId, variantId, playerCount, false), record, record.PlayerMetrics, margin, variance);
+        UpdateGameGroup(cache, new GameAggregationKey(gameId, variantId, playerCount, true), record, record.PlayerMetrics.Where(p => p.IsWinner), margin, variance);
+    }
+
+    private void UpdateGameGroup(
+        Dictionary<string, GameStatistics> cache,
+        GameAggregationKey key,
+        MatchRecord record,
+        IEnumerable<IPlayerMetrics> targetPlayers,
+        double margin,
+        double variance)
+    {
+        string id = key.ToGroupId();
+        if (!cache.TryGetValue(id, out GameStatistics? stats))
+        {
+            stats = _repository.GetGameStatistics(key) ?? new GameStatistics { Key = key };
+            cache[id] = stats;
+        }
+
+        stats.TotalMatches++;
+        stats.TotalTurns.Track(record.GameMetrics.TotalTurns);
+        stats.MarginOfVictory.Track(margin);
+        stats.VictoryPointVariance.Track(variance);
+
+        foreach (IPlayerMetrics player in targetPlayers)
+        {
+            stats.SampleCount++;
+            var freqProps = _entityFreqCache.GetOrAdd(player.GetType(), t => DiscoverAttributes<TrackEntityFrequenciesAttribute>(t, a => a.CategoryName));
+
+            foreach (var (category, prop) in freqProps)
+            {
+                if (prop.GetValue(player) is IEnumerable<string> entityIds)
+                {
+                    if (!stats.EntityFrequencies.TryGetValue(category, out Dictionary<string, int>? counts))
+                    {
+                        counts = new Dictionary<string, int>();
+                        stats.EntityFrequencies[category] = counts;
+                    }
+
+                    foreach (string entityId in entityIds)
+                    {
+                        counts[entityId] = counts.GetValueOrDefault(entityId, 0) + 1;
+                    }
+                }
+            }
+        }
+    }
+
+    private static IReadOnlyList<(string Name, PropertyInfo Prop)> DiscoverAttributes<TAttr>(
+        Type type, Func<TAttr, string?> nameSelector) where TAttr : Attribute
     {
         return type
             .GetProperties(BindingFlags.Public | BindingFlags.Instance)
-            .Select(prop => (Property: prop, Attr: prop.GetCustomAttribute<TrackMetricAttribute>()))
+            .Select(p => (Prop: p, Attr: p.GetCustomAttribute<TAttr>()))
             .Where(x => x.Attr != null)
-            .Select(x => (x.Attr!.DisplayName ?? x.Property.Name, x.Property))
+            .Select(x => (nameSelector(x.Attr!) ?? x.Prop.Name, x.Prop))
             .ToList();
     }
 }

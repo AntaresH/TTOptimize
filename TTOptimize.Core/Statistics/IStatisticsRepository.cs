@@ -2,7 +2,12 @@
 
 public interface IStatisticsRepository
 {
-    StatisticsGroup? GetByKey(AggregationKey key);
-    void Upsert(StatisticsGroup group);
-    IReadOnlyList<StatisticsGroup> GetByGame(string gameId);
+    AgentStatistics? GetAgentStatistics(AgentAggregationKey key);
+    void UpsertAgentStatistics(AgentStatistics stats);
+
+    MatchupStatistics? GetMatchupStatistics(MatchupAggregationKey key);
+    void UpsertMatchupStatistics(MatchupStatistics stats);
+
+    GameStatistics? GetGameStatistics(GameAggregationKey key);
+    void UpsertGameStatistics(GameStatistics stats);
 }

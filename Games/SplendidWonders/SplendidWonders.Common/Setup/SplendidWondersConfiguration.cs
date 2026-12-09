@@ -1,6 +1,5 @@
 ﻿using TTOptimize.Core.GameAbstractions;
 using TTOptimize.Core.Setup;
-
 namespace SplendidWonders.Common.Setup
 {
     public class SplendidWondersConfiguration : IGameConfiguration
@@ -22,5 +21,7 @@ namespace SplendidWonders.Common.Setup
         public bool UseExtendedLeaders { get; set; } = true;
 
         public List<string> PlayerNames { get; set; }
+
+        public string VariantId => $"VP{VictoryPointsThreshold}";
     }
 }
