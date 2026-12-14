@@ -45,7 +45,7 @@ The platform strictly separates **in-game entities** from **external decision-ma
 * **`IGameState` & `IPlayer`**: Represents the current, immutable state of a match. In-game participants (`IPlayer`) are identified by their fixed starting seat (`Seat`, `1..N`) and display name.
 * **`IAgent`**: An external decision-making entity (`HumanAgent`, `RandomAgent`, or game-specific heuristic bots). Each agent exposes a deterministic `SubjectId` (e.g., `"Human:Mate"`, `"HeuristicAgent:RushV1"`) used as the grouping key for statistical aggregation.
 * **`IGameRules` & `IGameStateFactory`**: Pure game logic: creating the initial state from an `IGameConfiguration`, enumerating legal actions (`GameAction`), applying state transitions via reducers, and evaluating final standings (`IPlayerResult`).
-* **`IGameView` & `IGameInput`**: Rendering and user-input abstractions used exclusively when running in game-interactive mode.
+* **`IGameView` & `IGameInput`**: Rendering and user-input abstractions used exclusively when running in game-interactive mode. Console-specific UI primitives (`ITerminalWizard`, `IGameConsoleBranding`, `ConsoleUserAbortException`, `ConsoleUserBackException`) live in `TTOptimize.ConsoleUI`.
 
 ---
 
@@ -68,21 +68,20 @@ To avoid the *Service Locator* anti-pattern inside business logic, game-specific
 
 ## 4. Persistence (`TTOptimize.Persistence`)
 
-* Document-oriented storage powered by **LiteDB** (`LiteDbMatchRepository`).
+* Document-oriented storage powered by **LiteDB** (`LiteDbMatchRepository`, `LiteDbStatisticsRepository`).
 * `MatchRecord` polymorphically stores game configurations (`IGameConfiguration`), participant metrics (`BasePlayerMetrics` subtypes), and match-level metrics (`BaseGameMetrics` subtypes).
 
 ---
 
 ## 5. Extending the Platform
 
-### Adding a New Game
-1. Create a `<GameName>.Common` project referencing `TTOptimize.Core` and implement `IGameState`, `IPlayer`, `IGameConfiguration`, `IGameStateFactory`, `IGameRules`. Define a game-specific `GameAction` set
-2. Create a `<GameName>.Gameplay` project referencing `TTOptimize.Core` and `<GameName>.Common` and implement `IGameStateFactory`, `IGameRules`, `IActionExplorer`, `IStateReducer`, along with your game-specific actions and reducers.
-3. *(Optional)* Implement `IMatchMetricsExtractor` to capture game-specific end-state metrics and expose `KnownActionTypes`.
-4. *(Optional)* Create a `<GameName>.CLI` project implementing `IGameView` and `IGameInput`.
-5. Register all services as *Keyed Services* using a unique `gameId` in `TTOptimize.ConsoleHost` using a `Registration` static class with an extension method.
+See the step-by-step guides for full details:
+* [Adding a New Game](docs/guides/adding-a-game.md)
+* [Writing Bots & Agents](docs/guides/writing-bots.md)
 
-### Adding a New AI / Bot Agent
-1. Implement `IAgent` in `<GameName>.Agents`.
-2. Provide a unique, deterministic **`SubjectId`** (e.g., `"BotName:Version"`) so the statistics module can track its performance across runs.
-3. Expose the agent in an `IAgentFactory` implementation and register it as a Keyed Service in `TTOptimize.ConsoleHost`.
+### Adding a New Game (Quick Checklist)
+1. Create `<GameName>.Common` referencing `TTOptimize.Core` for models, `GameAction`s, `IGameConfiguration`, and optional metrics subtypes.
+2. Create `<GameName>.Gameplay` referencing `TTOptimize.Core` and `<GameName>.Common` for `IGameStateFactory`, `IGameRules`, `IActionExplorer`, `IStateReducer`, `IGameManifest`, and optional `IMatchMetricsExtractor`.
+3. *(Optional)* Create `<GameName>.Agents` implementing `BaseAgentFactory` / `IAgent`.
+4. *(Optional)* Create `<GameName>.CLI` implementing `IGameView` (`IConxelMasterLayout`, `IConxelPaneBuilder<T>`), `IGameInput` (`ITerminalWizard`), and optional `IGameConsoleBranding`.
+5. Register all services as *Keyed Services* using a unique `gameId` in `TTOptimize.ConsoleHost` via `Registration` extension methods.

@@ -32,3 +32,22 @@ dotnet run --project TTOptimize.ConsoleHost -- --Simulation:SetupInteractive fal
 Match records are stored in `TTOptimize.Persistence/ttoptimize.db` (LiteDB v5). To browse collections and run queries outside the application, use **Verdure LiteDB Studio** (Microsoft Store) or the official **LiteDB.Studio** client.
 
 *(Note: Because LiteDB uses file-level locking, stop any running `TTOptimize.ConsoleHost` process before opening the `.db` file).*
+
+## Documentation
+
+- **Architecture**: [ARCHITECTURE.md](ARCHITECTURE.md)
+- **Guides**:
+  - [Adding a New Game](docs/guides/adding-a-game.md)
+  - [Writing Bots & Agents](docs/guides/writing-bots.md)
+  - [Running Interactive & Batch Simulations](docs/guides/running-batches.md)
+  - [Statistics & Inspecting LiteDB](docs/guides/statistics-and-litedb.md)
+- **Platform Reference**:
+  - [Core Abstractions (`TTOptimize.Core`)](docs/platform/core-abstractions.md)
+  - [Simulation Engine Lifecycle (`TTOptimize.Engine`)](docs/platform/engine-lifecycle.md)
+  - [Persistence (`TTOptimize.Persistence`)](docs/platform/persistence.md)
+  - [Console UI Framework (`TTOptimize.ConsoleUI`)](docs/platform/console-ui.md)
+- **Decisions (ADRs)**:
+  - [0001: Keyed DI Services per Game](docs/decisions/0001-keyed-di-per-game.md)
+  - [0002: LiteDB Document Storage & Polymorphic Metrics](docs/decisions/0002-litedb-polymorphic-metrics.md)
+- **Games**:
+  - [Splendid Wonders](Games/SplendidWonders/README.md)
