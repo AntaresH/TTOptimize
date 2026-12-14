@@ -3,6 +3,7 @@ using SplendidWonders.CLI.Input;
 using SplendidWonders.CLI.Input.Wizards;
 using SplendidWonders.CLI.View;
 using SplendidWonders.CLI.View.Widgets;
+using TTOptimize.ConsoleUI.Input;
 using TTOptimize.ConsoleUI.View;
 using TTOptimize.Core.InputAbstractions;
 using TTOptimize.Core.Setup;

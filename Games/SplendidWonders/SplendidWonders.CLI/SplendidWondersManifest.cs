@@ -1,9 +1,10 @@
 ﻿using SplendidWonders.Common.Setup;
+using TTOptimize.ConsoleUI.View;
 using TTOptimize.Core.Setup;
 
 namespace SplendidWonders.CLI;
 
-public class SplendidWondersManifest : IGameManifest
+public class SplendidWondersManifest : IGameManifest, IGameConsoleBranding
 {
     public string AsciiLogo => _logo;
     public string GameId => Games.SPLENDID_WONDERS_KEY;

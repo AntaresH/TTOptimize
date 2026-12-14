@@ -4,6 +4,7 @@ using SplendidWonders.Agents;
 using SplendidWonders.CLI;
 using SplendidWonders.Gameplay;
 using System.Runtime.InteropServices;
+using TTOptimize.ConsoleUI.Input;
 using TTOptimize.ConsoleUI.View;
 using TTOptimize.Core;
 using TTOptimize.Core.Agents;

@@ -1,6 +1,6 @@
 ﻿using SplendidWonders.Common.Actions;
 using SplendidWonders.Common.Model;
-using TTOptimize.Core.InputAbstractions;
+using TTOptimize.ConsoleUI.Input;
 
 namespace SplendidWonders.CLI.Input;
 

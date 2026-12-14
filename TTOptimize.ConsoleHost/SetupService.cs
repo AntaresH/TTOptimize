@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
+using TTOptimize.ConsoleUI.View;
 using TTOptimize.Core;
 using TTOptimize.Core.Agents;
 using TTOptimize.Core.GameAbstractions;
@@ -24,10 +25,10 @@ public class SetupService
 
     public GameSessionConfiguration SetupGame(IGameManifest selectedManifest, IAgentFactory agentFactory)
     {   
-        if (_isInteractive)
+        if (_isInteractive && selectedManifest is IGameConsoleBranding branding)
         {
             Console.Clear();
-            Console.Write(selectedManifest.AsciiLogo);
+            Console.Write(branding.AsciiLogo);
         }
 
         IGameConfiguration config = ReadConfiguration(selectedManifest.ConfigurationType);
