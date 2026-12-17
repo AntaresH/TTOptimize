@@ -27,7 +27,7 @@ public class SplendidWondersInput : IGameInput
         _commandTerminal.BeginZone();
         _inputPresenter.DisplayValidationFailure(string.Format(Strings.InvalidCommandTypeStateFormat, validationFailureString));
         _commandTerminal.Flush();
-        Console.ReadKey();
+        _commandTerminal.ReadKey();
         _commandTerminal.EndZone();
     }
 
@@ -47,7 +47,7 @@ public class SplendidWondersInput : IGameInput
                 _inputPresenter.DisplayCommandBlock(activeWizards.Values, null);
                 _commandTerminal.Flush();
 
-                var inputKey = Console.ReadKey(intercept: true).KeyChar.ToString().ToUpper();
+                var inputKey = _commandTerminal.ReadKey(intercept: true).KeyChar.ToString().ToUpper();
 
                 if (inputKey == "X")
                 {
@@ -62,10 +62,10 @@ public class SplendidWondersInput : IGameInput
                         _commandTerminal.ResetZone();
                         _inputPresenter.DisplayCommandBlock(activeWizards.Values, selectedWizard);
 
-                        GameCommand? command = selectedWizard.RunConsoleDialog(state, validActions);
+                        ApplicationCommand? command = selectedWizard.RunConsoleDialog(state, validActions);
 
-                        if (command != null)
-                            return command;
+                        if (command is GameCommand gameCommand)
+                            return gameCommand;
                     }
                     catch (ConsoleUserBackException)
                     {

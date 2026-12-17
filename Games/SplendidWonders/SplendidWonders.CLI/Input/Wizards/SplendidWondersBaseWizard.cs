@@ -2,7 +2,7 @@
 
 namespace SplendidWonders.CLI.Input.Wizards;
 
-public abstract class SplendidWondersBaseWizard : BaseTerminalWizard
+public abstract class SplendidWondersBaseWizard : BaseActionWizard
 {
     protected ISplendidWondersInputPresenter _inputPresenter;
 

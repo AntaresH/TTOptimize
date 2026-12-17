@@ -10,5 +10,5 @@ public interface ITerminalWizard
 
     bool CanExecute(IGameState state, IEnumerable<GameAction> validActions);
 
-    GameCommand? RunConsoleDialog(IGameState state, IEnumerable<GameAction> validActions);
+    ApplicationCommand? RunConsoleDialog(IGameState state, IEnumerable<GameAction> validActions);
 }

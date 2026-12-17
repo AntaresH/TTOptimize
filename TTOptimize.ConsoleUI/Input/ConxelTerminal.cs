@@ -95,4 +95,6 @@ public class ConxelTerminal : ICommandTerminal
     {
         _activeLine.LineBackground = background;
     }
+
+    public ConsoleKeyInfo ReadKey(bool intercept = true) => Console.ReadKey(intercept);
 }

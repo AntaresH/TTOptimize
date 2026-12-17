@@ -9,67 +9,14 @@ public abstract class BaseTerminalWizard : ITerminalWizard
     public abstract string Description { get; }
     public ICommandTerminal _commandTerminal { get; }
 
-    public BaseTerminalWizard(ICommandTerminal commandTerminal)
+    protected BaseTerminalWizard(ICommandTerminal commandTerminal)
     {
         _commandTerminal = commandTerminal;
     }
 
     public abstract bool CanExecute(IGameState state, IEnumerable<GameAction> validActions);
-    
-    public abstract GameCommand? RunConsoleDialog(IGameState state, IEnumerable<GameAction> validActions);
 
-    protected abstract GameAction? ParseInput(string input);
-
-    protected GameCommand PromptForParameter()
-    {
-        _commandTerminal.Flush();
-        _commandTerminal.BeginZone();
-
-        try
-        {
-            while (true)
-            {
-                string? input = ReadLineOrEscape();
-
-                if (input is null)
-                {
-                    _commandTerminal.ResetZone();
-                    throw new ConsoleUserBackException();
-                }
-
-                if (string.IsNullOrEmpty(input))
-                {
-                    _commandTerminal.ResetZone();
-                    continue;
-                }
-
-                if (input.ToUpper() == "X")
-                {
-                    _commandTerminal.ResetZone();
-                    throw new ConsoleUserAbortException();
-                }
-
-                GameAction? generatedAction = ParseInput(input);
-
-                if (generatedAction != null)
-                {
-                    return new GameCommand()
-                    {
-                        Action = generatedAction,
-                        CommandText = $"{CommandKey} {input}"
-                    };
-                }
-                else
-                {
-                    _commandTerminal.ResetZone();
-                }
-            }
-        }
-        finally
-        {
-            _commandTerminal.EndZone();
-        }
-    }
+    public abstract ApplicationCommand? RunConsoleDialog(IGameState state, IEnumerable<GameAction> validActions);
 
     public string? ReadLineOrEscape()
     {
@@ -77,12 +24,12 @@ public abstract class BaseTerminalWizard : ITerminalWizard
 
         while (true)
         {
-            ConsoleKeyInfo keyInfo = Console.ReadKey(intercept: true);
+            ConsoleKeyInfo keyInfo = _commandTerminal.ReadKey(intercept: true);
 
             if (keyInfo.Key == ConsoleKey.Escape)
             {
-                Console.WriteLine(); 
-                return null;         
+                Console.WriteLine();
+                return null;
             }
 
             if (keyInfo.Key == ConsoleKey.Enter)
@@ -96,7 +43,7 @@ public abstract class BaseTerminalWizard : ITerminalWizard
                 if (buffer.Length > 0)
                 {
                     buffer.Length--;
-                    Console.Write("\b \b"); 
+                    Console.Write("\b \b");
                 }
             }
             else if (!char.IsControl(keyInfo.KeyChar))

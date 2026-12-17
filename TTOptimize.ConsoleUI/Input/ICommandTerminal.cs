@@ -16,5 +16,7 @@ public interface ICommandTerminal
 
     void SetActiveLineBackground(RgbColor? background = null);
 
+    ConsoleKeyInfo ReadKey(bool intercept = true);
+
     void Flush();
 }
