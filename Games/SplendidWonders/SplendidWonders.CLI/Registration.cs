@@ -3,6 +3,7 @@ using SplendidWonders.CLI.Input;
 using SplendidWonders.CLI.Input.Wizards;
 using SplendidWonders.CLI.View;
 using SplendidWonders.CLI.View.Widgets;
+using SplendidWonders.Common;
 using TTOptimize.ConsoleUI.Input;
 using TTOptimize.ConsoleUI.View;
 using TTOptimize.Core.InputAbstractions;
@@ -15,7 +16,7 @@ public static class Registration
 {
     public static IServiceCollection AddSplendidWondersCLI(this IServiceCollection services)
     {
-        services.AddKeyedSingleton<IGameConsoleBranding, SplendidWondersConsoleBranding>(Games.SPLENDID_WONDERS_KEY);
+        services.AddKeyedSingleton<IGameConsoleBranding, SplendidWondersConsoleBranding>(SplendidWondersManifest.SPLENDID_WONDERS_KEY);
 
         services.AddScoped<LeaderAreaWidget>();
         services.AddScoped<TokenSupplyWidget>();
@@ -35,13 +36,13 @@ public static class Registration
         services.AddScoped<ITerminalWizard, ShowReservedCardsWizard>();
         services.AddScoped<ISplendidWondersInputPresenter, SplendidWondersInputPresenter>();
 
-        services.AddKeyedScoped<IGameInput, SplendidWondersInput>(Games.SPLENDID_WONDERS_KEY);
+        services.AddKeyedScoped<IGameInput, SplendidWondersInput>(SplendidWondersManifest.SPLENDID_WONDERS_KEY);
 
-        services.AddKeyedScoped<IConxelMasterLayout, MasterLayout>(Games.SPLENDID_WONDERS_KEY);
-        services.AddKeyedScoped<IConxelPaneBuilder<BoardRenderData>, BoardBuilder>(Games.SPLENDID_WONDERS_KEY);
-        services.AddKeyedScoped<IConxelPaneBuilder<EventLogRenderData>, EventLogBuilder>(Games.SPLENDID_WONDERS_KEY);
-        services.AddKeyedScoped<IConxelPaneBuilder<ResultsRenderData>, ResultsBuilder>(Games.SPLENDID_WONDERS_KEY);
-        services.AddKeyedScoped<IConxelPaneBuilder<CommandRenderData>, CommandPaneBuilder>(Games.SPLENDID_WONDERS_KEY,
+        services.AddKeyedScoped<IConxelMasterLayout, MasterLayout>(SplendidWondersManifest.SPLENDID_WONDERS_KEY);
+        services.AddKeyedScoped<IConxelPaneBuilder<BoardRenderData>, BoardBuilder>(SplendidWondersManifest.SPLENDID_WONDERS_KEY);
+        services.AddKeyedScoped<IConxelPaneBuilder<EventLogRenderData>, EventLogBuilder>(SplendidWondersManifest.SPLENDID_WONDERS_KEY);
+        services.AddKeyedScoped<IConxelPaneBuilder<ResultsRenderData>, ResultsBuilder>(SplendidWondersManifest.SPLENDID_WONDERS_KEY);
+        services.AddKeyedScoped<IConxelPaneBuilder<CommandRenderData>, CommandPaneBuilder>(SplendidWondersManifest.SPLENDID_WONDERS_KEY,
             (_, _) => new CommandPaneBuilder(LayoutConstants.COMMANDSPANEHEIGHT, LayoutConstants.BOARDWIDTH + LayoutConstants.PANEGAP + LayoutConstants.EVENTSWIDTH));
 
         return services;

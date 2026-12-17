@@ -2,14 +2,12 @@
 using Microsoft.Extensions.DependencyInjection;
 using SplendidWonders.Agents;
 using SplendidWonders.CLI;
+using SplendidWonders.Common;
 using SplendidWonders.Gameplay;
 using System.Runtime.InteropServices;
 using TTOptimize.ConsoleUI.Input;
-using TTOptimize.ConsoleUI.View;
 using TTOptimize.Core;
 using TTOptimize.Core.Agents;
-using TTOptimize.Core.InputAbstractions;
-using TTOptimize.Core.Setup;
 using TTOptimize.Engine;
 using TTOptimize.Persistence;
 
@@ -139,7 +137,7 @@ public class Program
         if (settingsService.IsGameInteractive)
         {
             services.AddSplendidWondersCLI();
-            services.AddConxelViewForGame(Games.SPLENDID_WONDERS_KEY);
+            services.AddConxelViewForGame(SplendidWondersManifest.SPLENDID_WONDERS_KEY);
         }
 
     }

@@ -33,12 +33,12 @@ public static class Registration
         services.AddScoped<IStateReducer<SelectLeaderAction>, SelectLeaderReducer>();
         services.AddScoped<IStateReducer<PassAction>, PassActionReducer>();
 
-        services.AddKeyedSingleton<IGameManifest, SplendidWondersManifest>(Games.SPLENDID_WONDERS_KEY);
-        services.AddKeyedScoped<IGameStateFactory, StateFactory>(Games.SPLENDID_WONDERS_KEY);
-        services.AddKeyedScoped<IActionExplorer, ActionExplorer>(Games.SPLENDID_WONDERS_KEY);
-        services.AddKeyedScoped<IStateReducer, StateReducer>(Games.SPLENDID_WONDERS_KEY);
-        services.AddKeyedScoped<IGameRules, Rules>(Games.SPLENDID_WONDERS_KEY);
-        services.AddKeyedScoped<IMatchMetricsExtractor, SplendidWondersMetricsExtractor>(Games.SPLENDID_WONDERS_KEY);
+        services.AddKeyedSingleton<IGameManifest, SplendidWondersManifest>(SplendidWondersManifest.SPLENDID_WONDERS_KEY);
+        services.AddKeyedScoped<IGameStateFactory, StateFactory>(SplendidWondersManifest.SPLENDID_WONDERS_KEY);
+        services.AddKeyedScoped<IActionExplorer, ActionExplorer>(SplendidWondersManifest.SPLENDID_WONDERS_KEY);
+        services.AddKeyedScoped<IStateReducer, StateReducer>(SplendidWondersManifest.SPLENDID_WONDERS_KEY);
+        services.AddKeyedScoped<IGameRules, Rules>(SplendidWondersManifest.SPLENDID_WONDERS_KEY);
+        services.AddKeyedScoped<IMatchMetricsExtractor, SplendidWondersMetricsExtractor>(SplendidWondersManifest.SPLENDID_WONDERS_KEY);
 
         return services;
     }

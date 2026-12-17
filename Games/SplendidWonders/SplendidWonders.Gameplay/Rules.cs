@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using SplendidWonders.Common;
 using SplendidWonders.Common.Model;
 using SplendidWonders.Common.Setup;
 using SplendidWonders.Gameplay.Explorers;
@@ -18,8 +19,8 @@ namespace SplendidWonders.Gameplay
         private readonly IStateReducer _stateReducer;
 
         public Rules(
-            [FromKeyedServices(Games.SPLENDID_WONDERS_KEY)] IActionExplorer actionExplorer,
-            [FromKeyedServices(Games.SPLENDID_WONDERS_KEY)] IStateReducer stateReducer)
+            [FromKeyedServices(SplendidWondersManifest.SPLENDID_WONDERS_KEY)] IActionExplorer actionExplorer,
+            [FromKeyedServices(SplendidWondersManifest.SPLENDID_WONDERS_KEY)] IStateReducer stateReducer)
         {
             _actionExplorer = actionExplorer;
             _stateReducer = stateReducer;
