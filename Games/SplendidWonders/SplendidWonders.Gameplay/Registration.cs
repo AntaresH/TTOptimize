@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using SplendidWonders.Common;
 using SplendidWonders.Common.Actions;
 using SplendidWonders.Gameplay.Explorers;
 using SplendidWonders.Gameplay.Reducers;
@@ -32,6 +33,7 @@ public static class Registration
         services.AddScoped<IStateReducer<SelectLeaderAction>, SelectLeaderReducer>();
         services.AddScoped<IStateReducer<PassAction>, PassActionReducer>();
 
+        services.AddKeyedSingleton<IGameManifest, SplendidWondersManifest>(Games.SPLENDID_WONDERS_KEY);
         services.AddKeyedScoped<IGameStateFactory, StateFactory>(Games.SPLENDID_WONDERS_KEY);
         services.AddKeyedScoped<IActionExplorer, ActionExplorer>(Games.SPLENDID_WONDERS_KEY);
         services.AddKeyedScoped<IStateReducer, StateReducer>(Games.SPLENDID_WONDERS_KEY);

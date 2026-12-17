@@ -23,16 +23,19 @@ public class SetupService
         _isInteractive = _settingsService.IsSetupInteractive;
     }
 
-    public GameSessionConfiguration SetupGame(IGameManifest selectedManifest, IAgentFactory agentFactory)
+    public GameSessionConfiguration SetupGame(GameSetupConfiguration setupConfig, IAgentFactory agentFactory)
     {   
-        if (_isInteractive && selectedManifest is IGameConsoleBranding branding)
+        if (_isInteractive)
         {
             Console.Clear();
-            Console.Write(branding.AsciiLogo);
+            if (setupConfig.ConsoleBranding != null)
+            {
+                Console.Write(setupConfig.ConsoleBranding.AsciiLogo);
+            }
         }
 
-        IGameConfiguration config = ReadConfiguration(selectedManifest.ConfigurationType);
-        IReadOnlyList<PlayerSlotConfig> slots = CreatePlayerSlotConfigs(selectedManifest.GameId, agentFactory, config.PlayerCount);
+        IGameConfiguration config = ReadConfiguration(setupConfig.Manifest.ConfigurationType);
+        IReadOnlyList<PlayerSlotConfig> slots = CreatePlayerSlotConfigs(setupConfig.Manifest.GameId, agentFactory, config.PlayerCount);
 
         config.PlayerNames = slots.Select(ag => ag.DisplayName).ToList();
 

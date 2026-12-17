@@ -15,7 +15,7 @@ public static class Registration
 {
     public static IServiceCollection AddSplendidWondersCLI(this IServiceCollection services)
     {
-        services.AddSingleton<IGameManifest, SplendidWondersManifest>();
+        services.AddKeyedSingleton<IGameConsoleBranding, SplendidWondersConsoleBranding>(Games.SPLENDID_WONDERS_KEY);
 
         services.AddScoped<LeaderAreaWidget>();
         services.AddScoped<TokenSupplyWidget>();

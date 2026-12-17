@@ -65,9 +65,9 @@ public class Program
                 Console.WriteLine(Strings.PromptGameChooser);
             }
 
-            var selectedGame = gameSelectionService.SelectGame();
-            var agentFactory = rootProvider.GetKeyedService<IAgentFactory>(selectedGame.GameId) ?? new BaseAgentFactory();
-            var sessionData = setupService.SetupGame(selectedGame, agentFactory);
+            var gameSetupData = gameSelectionService.SelectGame();
+            var agentFactory = rootProvider.GetKeyedService<IAgentFactory>(gameSetupData.Manifest.GameId) ?? new BaseAgentFactory();
+            var gameSessionData = setupService.SetupGame(gameSetupData, agentFactory);
 
             int.TryParse(settingsService[TTOptArguments.BATCHRUNS], out int batchRuns);
 
@@ -79,14 +79,14 @@ public class Program
 
                     if (batchRuns > 1)
                     {
-                        var batchExecutionResult = sessionManager.RunBatch(selectedGame.GameId, sessionData.GameConfiguration, sessionData.Slots, batchRuns);
+                        var batchExecutionResult = sessionManager.RunBatch(gameSetupData.Manifest.GameId, gameSessionData.GameConfiguration, gameSessionData.Slots, batchRuns);
 
                         Console.WriteLine();
                         Console.WriteLine($"{Strings.BatchExecutionTime}: {Math.Round(batchExecutionResult.TotalDuration.TotalSeconds, 4)} {Strings.Seconds}");
                     }
                     else
                     {
-                        var sessionResult = sessionManager.RunSingleMatch(selectedGame.GameId, sessionData.GameConfiguration, sessionData.Slots);
+                        var sessionResult = sessionManager.RunSingleMatch(gameSetupData.Manifest.GameId, gameSessionData.GameConfiguration, gameSessionData.Slots);
 
                         Console.WriteLine();
                         Console.WriteLine($"{Strings.ExecutionTime}: {Math.Round(sessionResult.ExecutionInfo.Elapsed.TotalSeconds, 4)} {Strings.Seconds}");
@@ -135,8 +135,12 @@ public class Program
 
         services.AddSplendidWondersAgents();
         services.AddSplendidWondersGameplay();
-        services.AddSplendidWondersCLI();
-        services.AddConxelViewForGame(Games.SPLENDID_WONDERS_KEY);
+
+        if (settingsService.IsGameInteractive)
+        {
+            services.AddSplendidWondersCLI();
+            services.AddConxelViewForGame(Games.SPLENDID_WONDERS_KEY);
+        }
 
     }
 
